@@ -2,6 +2,10 @@
 
 **When a contractor misses a call, the caller gets a text within seconds.** Emergencies are triaged with fixed safety rules, and routine jobs are booked into real open slots through [receptionist-mcp](https://github.com/LiNexusAi26/receptionist-mcp) over MCP, all without anyone picking up the phone.
 
+![What it does](docs/explainer.gif)
+
+*Animated overview of what it does. Full-resolution video: [docs/explainer.mp4](docs/explainer.mp4)*
+
 ```
 (missed call from +14045550123)
   [SMS -> caller] Hi, this is Peachtree Comfort HVAC. Sorry we missed your call! What's going on? ...
