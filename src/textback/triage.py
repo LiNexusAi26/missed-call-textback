@@ -17,8 +17,15 @@ _HERE = Path(__file__).resolve().parent
 PROMPTS = _HERE / "prompts" if (_HERE / "prompts").is_dir() else _HERE.parents[1] / "prompts"
 
 # Life-safety: tell them to get out and call 911 / the utility before anything else.
+# Leans toward matching: a false alarm costs one page, a miss can cost a life.
+_FEW = r"(?:(?!water\b)[\w']+\W+){0,3}?"  # up to three words in between, but not "gas water heater"
 LIFE_SAFETY = re.compile(
-    r"\b(smell (of )?gas|gas (smell|leak|odor)|smells? like (gas|rotten eggs?)|rotten egg"
+    rf"\bsmell\w*\W+{_FEW}(?:gas|smoke|burning|rotten eggs?)\b"
+    rf"|\bgas\W+{_FEW}(?:smell\w*|odou?r|leak\w*)\b"
+    rf"|\bleak\w*\W+{_FEW}gas\b"
+    r"|\b(?:furnace|heater|unit|outlet|panel|wires?|wiring|boiler|ac|it|it's) (?:is |are |was )?smoking\b"
+    rf"|\bsee(?:ing)?\W+{_FEW}smoke\b"
+    r"|\b(smell (of )?gas|gas (smell|leak|odor)|smells? like (gas|rotten eggs?)|rotten egg"
     r"|carbon monoxide|co (alarm|detector)|co2? (alarm|detector) (is )?(going off|beeping)"
     r"|on fire|caught fire|(there'?s|is) a fire|fire in the|smoke (is )?(coming|pouring)|smoke from"
     r"|sparks? (from|coming|flying)|sparking|burning (smell|plastic|wire)|electrical fire)", re.I)

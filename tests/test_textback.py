@@ -83,6 +83,33 @@ def test_routine_flow_books(env):
     assert "Booked by text" in to(outbox, ONCALL)[-1]
 
 
+@pytest.mark.parametrize("text", [
+    "I'm smelling gas in my basement", "it smells of gas in here", "I smell something like gas",
+    "gas is leaking", "I can smell natural gas", "the furnace is smoking", "I see a lot of smoke"])
+def test_life_safety_wording_variants(text):
+    assert triage(text).level == "life_safety"
+
+
+@pytest.mark.parametrize("text", ["my gas water heater is leaking water", "do you install gas furnaces",
+                                  "do you sell smoke detectors"])
+def test_ordinary_gas_and_smoke_questions_are_not_life_safety(text):
+    assert triage(text).level != "life_safety"
+
+
+@pytest.mark.parametrize("earlier", [[], ["AC is blowing warm air"], ["AC is blowing warm air", "2"],
+                                     ["AC is blowing warm air", "2", "Dana Brooks"]])
+def test_life_safety_is_caught_at_every_step(env, earlier):
+    tb, outbox, booking = env
+    tb.missed_call(CALLER)
+    for text in earlier:
+        tb.inbound(CALLER, text)
+    booked = len(booking.booked)
+    tb.inbound(CALLER, "wait, I'm smelling gas")
+    assert "911" in to(outbox, CALLER)[-1]
+    assert "LIFE-SAFETY" in to(outbox, ONCALL)[-1]
+    assert len(booking.booked) == booked
+
+
 def test_life_safety_gets_fixed_instructions_and_pages(env):
     tb, outbox, booking = env
     tb.missed_call(CALLER)
