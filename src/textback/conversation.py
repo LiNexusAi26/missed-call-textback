@@ -135,6 +135,10 @@ class Textback:
             self.alert(f"Text from {phone} (no open conversation): {body!r}")
             return
 
+        if triage(text).level == "life_safety":  # fixed rules, on every text, not only the first one
+            self._on_life_safety(phone, text)
+            return
+
         state = convo["state"]
         if state == "awaiting_issue":
             self._on_issue(phone, text)
@@ -147,13 +151,16 @@ class Textback:
 
     # ---------------------------------------------------------------- steps
 
+    def _on_life_safety(self, phone: str, text: str) -> None:
+        self.send(phone, LIFE_SAFETY_MSG)
+        self.alert(f"LIFE-SAFETY call from {phone}: {text!r}. Caller told to evacuate and call 911. Call them now.")
+        self._set(phone, issue=text, level="life_safety", state="escalated")
+
     def _on_issue(self, phone: str, text: str) -> None:
         t = self.triage(text)
         self._set(phone, issue=text, level=t.level, service_id=t.service_id)
         if t.level == "life_safety":
-            self.send(phone, LIFE_SAFETY_MSG)
-            self.alert(f"LIFE-SAFETY call from {phone}: {text!r}. Caller told to evacuate and call 911. Call them now.")
-            self._set(phone, state="escalated")
+            self._on_life_safety(phone, text)
             return
         if t.level == "urgent":
             self.alert(f"URGENT from {phone}: {text!r}. Please call them back now.")
